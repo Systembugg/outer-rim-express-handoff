@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Meridian Express</title>
+<meta name="description" content="A flying star-rail express in three.js: fourteen walkable cars, live engine, autopilot and warp.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0b10'/%3E%3Cpath d='M16 4l3.2 9.2L28 16l-8.8 2.8L16 28l-3.2-9.2L4 16l8.800-2.800z' fill='%23e9b04a'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/jsm/"}}</script>
+</head>
+<body class="loading">
+<canvas id="gl" tabindex="0" aria-label="Meridian Express 3D view"></canvas>
+<div id="marks" aria-hidden="true"></div>
+<div id="reticle"></div>
+
+<div id="hud">
+  <div class="brand"><strong>Meridian Express</strong><span id="world">Terra</span></div>
+  <nav class="tools">
+    <button data-do="board" id="b-board">Board</button>
+    <button data-do="camera" id="b-cam">Camera</button>
+    <button data-do="warp">Warp</button>
+    <button data-do="dock" id="b-dock">Depart</button>
+    <button data-do="nav">Map</button>
+    <button data-do="escort" id="b-escort">Escort</button>
+    <button data-do="sound" id="b-sound">Sound</button>
+    <button data-do="settings">Settings</button>
+    <button data-do="help">Controls</button>
+  </nav>
+  <div class="drive">
+    <div class="spd"><b id="speed">0</b><span>km/s</span></div>
+    <div class="bar"><i id="thr"></i></div>
+    <button id="b-auto" data-do="auto"><span id="pilot">Autopilot</span></button>
+  </div>
+  <div class="train"><div class="cap"><b id="car-name"></b><span id="car-sub"></span></div><div id="strip"></div></div>
+</div>
+
+<button id="prompt"><kbd>E</kbd><span><b id="p-label"></b><i id="p-sub"></i></span></button>
+<button id="stand" data-do="stand"><kbd>Q</kbd><span><b>Stand up</b></span></button>
+<div id="hint" role="status"></div>
+<div id="toast" role="status"></div>
+<div id="arrive"></div>
+<div id="scope"></div>
+<aside id="panel" aria-label="Panel"></aside>
+<div id="piano"></div>
+<div id="stick"><i></i></div>
+
+<div id="intro">
+  <div class="mark">
+    <h1>Meridian Express</h1>
+    <p>Thirteen coaches, one engine, and no fixed horizon.</p>
+    <div class="load"><i id="lbar"></i></div>
+    <button id="start" disabled>Loading</button>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

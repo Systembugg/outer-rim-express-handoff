@@ -1,0 +1,69 @@
+{
+ "fetchedAt": "2026-10-16",
+ "halfDeg": 3,
+ "bodies": {
+  "mars": {
+   "credit": "NASA/GSFC MGS MOLA MEGDR, 128 px/deg (~463 m)",
+   "site": {
+    "south": -7.82459,
+    "north": -1.8245899999999997,
+    "west": 134.37711276920328,
+    "east": 140.3984472307967,
+    "min": -4644,
+    "max": 1516,
+    "bytes": 1514787
+   },
+   "global": {
+    "min": -8068,
+    "max": 21134,
+    "bytes": 1780197
+   }
+  },
+  "moon": {
+   "credit": "NASA/GSFC LRO LOLA LDEM, 128 px/deg (~237 m)",
+   "site": {
+    "south": -2.33,
+    "north": 3.67,
+    "west": 20.46979487417312,
+    "east": 26.470205125826876,
+    "min": -2642,
+    "max": 56,
+    "bytes": 1087130
+   },
+   "global": {
+    "min": -8878,
+    "max": 10504,
+    "bytes": 1989800
+   }
+  },
+  "mercury": {
+   "credit": "NASA/JHUAPL/CIW MESSENGER, USGS global DEM v2, 64 px/deg (~665 m)",
+   "site": {
+    "south": 27.5,
+    "north": 33.5,
+    "west": -163.48177631135732,
+    "east": -156.51822368864268,
+    "min": -906,
+    "max": 792,
+    "bytes": 899891
+   },
+   "global": {
+    "min": -5327,
+    "max": 3977,
+    "bytes": 1763979
+   }
+  },
+  "earth": {
+   "credit": "NOAA ETOPO, 1 arc-minute",
+   "site": {
+    "south": 43,
+    "north": 49,
+    "west": 3.4313303811228213,
+    "east": 12.068669618877179,
+    "min": -2659,
+    "max": 4228,
+    "bytes": 400253
+   }
+  }
+ }
+}
