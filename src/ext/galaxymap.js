@@ -6,7 +6,6 @@ import {
   distKm,
   fold,
   formatDistKm,
-  formatEta,
   placeWorld,
 } from './universe.js';
 
@@ -325,6 +324,16 @@ export class GalaxyMap {
     this._renderList();
   }
 
+  /** Called by the flight engine when the plotted destination is reached (inside or outside the train). */
+  arrived(target) {
+    if (target.world) { this.current = target.world; this.ctx.space?.set((target.world.worldIndex ?? 0) % this.ctx.worldCount); }
+    this.ctx.ui.arrive(target.name, 'Orbit reached');
+    this.ctx.audio?.sfx?.('chime');
+    this.course = null;
+    this.beacon.classList.remove('on');
+    this.btnClear.style.display = 'none';
+  }
+
   async _loadWorlds() {
     try {
       const res = await fetch('assets/outer-rim/data/star-wars.json');
@@ -419,19 +428,22 @@ export class GalaxyMap {
     this.hide();
     this.ctx.game.setAuto?.(false);
     const dKm = this.ctx.galaxy3d ? distKm(this.ctx.galaxy3d.shipPosKm, target.posKm) : 0;
-    this.ctx.ui.toast(`Course set: ${target.name} (${formatDistKm(dKm)}) — point at the twinkling star`);
+    this.ctx.ui.toast(`Course set: ${target.name} (${formatDistKm(dKm)}) — Tab for autopilot`);
   }
 
   warpTo(w) {
     if (!w || w.role) return;
+    const g3d = this.ctx.galaxy3d;
     this.current = w;
-    this.ctx.galaxy3d?.enterSystem(w, true);
+    if (g3d) g3d.pending = w; // the jump happens at the peak of the warp tunnel
+    g3d?.setTarget(null);
     this.course = null;
-    this.ctx.galaxy3d?.setTarget(null);
     this.beacon.classList.remove('on');
     this.btnClear.style.display = 'none';
     this.hide();
-    this.ctx.game.warpToWorld?.(w.worldIndex ?? 0, w.name);
+    let i = w.worldIndex ?? 0;
+    if (i === this.ctx.space?.index) i += 1;
+    this.ctx.game.warpToWorld?.(i % this.ctx.worldCount, w.name);
   }
 
   show() {
@@ -648,32 +660,14 @@ export class GalaxyMap {
       this.beacon.classList.remove('on');
       return;
     }
-    const { name, posKm, radiusKm, world } = this.course;
+    const { name, posKm, radiusKm } = this.course;
     const dx = posKm.x - g3d.shipPosKm.x;
     const dy = posKm.y - g3d.shipPosKm.y;
     const dz = posKm.z - g3d.shipPosKm.z;
     const dKm = Math.hypot(dx, dy, dz);
-    const orbitR = (radiusKm || 5000) * 2.8;
-
-    if (dKm < orbitR && !this.course.arrived) {
-      this.course.arrived = true;
-      if (world) {
-        this.current = world;
-        g3d.enterSystem(world, false);
-        this.ctx.space?.set(world.worldIndex ?? 0);
-      }
-      this.ctx.ui.arrive(name, world ? (world.sector || world.region) : 'Orbit reached');
-      this.ctx.audio?.sfx?.('chime');
-      this.course = null;
-      g3d.setTarget(null);
-      this.beacon.classList.remove('on');
-      this.btnClear.style.display = 'none';
-      return;
-    }
-
     // Project real Float64 direction into camera screen space
     const inv = 1 / Math.max(1e-6, dKm);
-    this._v.set(dx * inv * 1000, dy * inv * 1000, dz * inv * 1000).project(camera);
+    this._v.set(dx * inv * 1000, dy * inv * 1000, dz * inv * 1000).applyQuaternion(g3d.frame).project(camera);
     let sx = (this._v.x * 0.5 + 0.5) * innerWidth;
     let sy = (-this._v.y * 0.5 + 0.5) * innerHeight;
     let off = false;
@@ -690,11 +684,10 @@ export class GalaxyMap {
       sy = innerHeight / 2 + ly * sc;
       off = true;
     }
-    const remKm = Math.max(0, dKm - orbitR);
-    const eta = g3d.speedKms > 0.001 ? formatEta(remKm / g3d.speedKms) : '—';
+    const remKm = Math.max(0, dKm - (radiusKm || 0));
     this.beacon.classList.add('on');
     this.beacon.style.left = `${sx}px`;
     this.beacon.style.top = `${sy}px`;
-    this.nbLbl.textContent = `${off ? '▸ ' : ''}${name} · ${formatDistKm(remKm)} · ETA ${eta}`;
+    this.nbLbl.textContent = `${off ? '▸ ' : ''}${name} · ${formatDistKm(remKm)}`;
   }
 }

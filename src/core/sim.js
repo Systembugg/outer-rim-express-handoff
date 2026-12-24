@@ -29,9 +29,10 @@ export class TrainSim {
     this.calm = damp(this.calm, 0, .5, dt);
     if (this.auto) { // autopilot: hold cruise and weave a slow scenic line around the charted heading
       if (!this.brake) this.throttle = damp(this.throttle, this.cruise ?? .55, .6, dt); // braking on autopilot must not be silently cancelled
-      const ty = Math.sin(t * .055) * .42 + Math.sin(t * .021 + 1) * .3 + (this.baseYaw ?? 0), tp = Math.sin(t * .043 + .6) * .16;
+      const aim = this.aim; if (aim) this.baseYaw = this.yaw - (Math.sin(t * .055) * .42 + Math.sin(t * .021 + 1) * .3); // course set: steer straight at it, and weave from there afterwards
+      const ty = aim ? aim.yaw : Math.sin(t * .055) * .42 + Math.sin(t * .021 + 1) * .3 + (this.baseYaw ?? 0), tp = aim ? clamp(aim.pitch, -.9, .9) : Math.sin(t * .043 + .6) * .16;
       let e = ((ty - this.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
-      this.yawRate = damp(this.yawRate, clamp(e * .35, -.11, .11), .8, dt); this.pitchRate = damp(this.pitchRate, clamp((tp - this.pitch) * .4, -.07, .07), .8, dt);
+      const g = aim ? 3 : 1; this.yawRate = damp(this.yawRate, clamp(e * .35 * g, -.11 * g * 1.5, .11 * g * 1.5), .8 * g, dt); this.pitchRate = damp(this.pitchRate, clamp((tp - this.pitch) * .4 * g, -.07 * g * 1.5, .07 * g * 1.5), .8 * g, dt);
     } else {
       this.yawRate = damp(this.yawRate, this.steer.x * .2, 1.4, dt); this.pitchRate = damp(this.pitchRate, this.steer.y * .14, 1.4, dt);
     }

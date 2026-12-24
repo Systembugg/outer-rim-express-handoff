@@ -37,7 +37,7 @@ export class Gfx {
        vec2 f=mod(gl_FragCoord.xy,4.);float a0=(f.x*4.+f.y)*.3926991+.2,j=fract(sin(dot(f,vec2(12.98,78.2)))*437.5);float o=0.;float R=rad*P[1][1]*.5/-p.z;R=min(R,.22);
        for(int i=0;i<N;i++){float k=(float(i)+.3+j*.7)/float(N);float a=a0+float(i)*2.399963;vec2 d=vec2(cos(a)*res.y/res.x,sin(a))*k*R;vec3 s=vp(v+d)-p;float D=length(s);o+=max(dot(n,s)/(D+.001)-.09,0.)*smoothstep(rad*1.7,rad*.25,D);}
        gl_FragColor=vec4(vec3(clamp(1.-o*2.1/float(N),0.,1.)),1.);}` });
-    this.mComp = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: this.rt.texture }, a: { value: this.ao.texture }, k: { value: 0 }, ar: { value: new THREE.Vector2() } }, vertexShader: VS, fragmentShader: `varying vec2 v;uniform sampler2D t,a;uniform float k;uniform vec2 ar;void main(){vec3 c=texture2D(t,v).rgb;if(!(c.r+c.g+c.b<2e5))c=vec3(0.);c=min(c,vec3(24.));if(k>0.){float o=0.;for(int x=0;x<4;x++)for(int y=0;y<4;y++)o+=texture2D(a,v+(vec2(x,y)-1.5)*ar).r;o/=16.;float l=dot(c,vec3(.3,.6,.1));c*=mix(vec3(1.),mix(vec3(o),vec3(1.),smoothstep(.7,2.2,l)),k);}gl_FragColor=vec4(c,1.);}` });
+    this.mComp = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: this.rt.texture }, a: { value: this.ao.texture }, k: { value: 0 }, ar: { value: new THREE.Vector2() } }, vertexShader: VS, fragmentShader: `varying vec2 v;uniform sampler2D t,a;uniform float k;uniform vec2 ar;void main(){vec3 c=texture2D(t,v).rgb;if(!(c.r+c.g+c.b<2e5))c=vec3(0.);c=min(c,vec3(24.));if(k>0.){vec2 o1=ar*1.15,o2=vec2(ar.x,-ar.y)*1.15;float o=(texture2D(a,v+o1).r+texture2D(a,v-o1).r+texture2D(a,v+o2).r+texture2D(a,v-o2).r+texture2D(a,v).r*2.)/6.;float l=dot(c,vec3(.3,.6,.1));c*=mix(vec3(1.),mix(vec3(o),vec3(1.),smoothstep(.7,2.2,l)),k);}gl_FragColor=vec4(c,1.);}` });
     this.f = { t: { value: this.comp.texture }, time: { value: 0 }, exp: { value: 1 }, fade: { value: 1 }, flash: { value: 0 }, ca: { value: 0 }, wash: { value: new THREE.Color(0, 0, 0) }, vig: { value: 1 } };
     this.mFin = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: this.f, vertexShader: VS, fragmentShader: /* glsl */`varying vec2 v;uniform sampler2D t;uniform float time,exp,fade,flash,ca,vig;uniform vec3 wash;
       vec3 aces(vec3 x){const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=a*x;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081);return clamp(b*x,0.,1.);}
@@ -49,7 +49,7 @@ export class Gfx {
   }
   resize() {
     const w = innerWidth, h = innerHeight, p = Math.min(devicePixelRatio * (this.q.px < 1 ? this.q.px : 1), this.q.px) * this.scale; this.r.setPixelRatio(p); this.r.setSize(w, h, false); const W = Math.max(2, Math.floor(w * p)), H = Math.max(2, Math.floor(h * p));
-    this.rt.setSize(W, H); this.comp.setSize(W, H); this.aa.setSize(W, H); this.ao.setSize(W >> 1, H >> 1); this.bloom.setSize(W * this.q.bloom * 2, H * this.q.bloom * 2); this.smaa.setSize(W, H); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.W = W; this.H = H; this.pr = p; this.onresize?.();
+    this.rt.setSize(W, H); this.comp.setSize(W, H); this.aa.setSize(W, H); this.ao.setSize(Math.max(2, W >> 1), Math.max(2, H >> 1)); this.bloom.setSize(Math.max(2, Math.floor(W * this.q.bloom)), Math.max(2, Math.floor(H * this.q.bloom))); this.smaa.setSize(W, H); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.W = W; this.H = H; this.pr = p; this.onresize?.();
   }
   pass(mat, target) { this.quad.material = mat; this.r.setRenderTarget(target); this.r.render(this.qs, this.qc); }
   render(dt, { ao = 0, bloom = .5, thr = .9 } = {}) {
@@ -61,5 +61,5 @@ export class Gfx {
     this.f.time.value += dt; this.pass(this.mFin, null);
   }
   /** Dynamic resolution (gentle hysteresis to avoid mid-play resize flicker). */
-  adapt(dt) { if (this.lock || document.hidden || dt > .2) return; this.ft = damp(this.ft, dt * 1000, 1.2, dt); this.cool = (this.cool ?? 6) - dt; if (this.cool > 0) return; let s = this.scale; if (this.ft > 40 && s > .6) s = Math.max(.6, s * .9); else if (this.ft < 13 && s < 1) s = Math.min(1, s * 1.05); if (Math.abs(s - this.scale) > .05) { this.scale = s; this.resize(); this.cool = 6; } }
+  adapt(dt) { if (this.lock || document.hidden || dt > .2) return; this.ft = damp(this.ft, dt * 1000, 1.2, dt); this.cool = (this.cool ?? 6) - dt; if (this.cool > 0) return; let s = this.scale; if (this.ft > 45 && s > .9) s = Math.max(.9, s * .94); else if (this.ft < 18 && s < 1) s = Math.min(1, s * 1.05); if (Math.abs(s - this.scale) > .04) { this.scale = s; this.resize(); this.cool = 6; } }
 }

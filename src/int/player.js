@@ -19,7 +19,7 @@ export class Player {
     this.cam = V(this.p.x + cy * bx, this.p.y + this.eye + by, this.p.z - sy * bx);
   }
   look(dx, dy) { const s = .0022 * (this.ctx.settings?.sens ?? 1) * (this.fov / 62); this.yaw -= dx * s; this.pitch = clamp(this.pitch - dy * s, -1.45, 1.45); }
-  apply(cam, dt, sway) { const F = (this.ctx.fovOverride ?? (this.zoom ? 26 : 64)) + (this.ctx.fovAdd || 0); this.fov = damp(this.fov, F, 9, dt); cam.fov = this.fov; cam.updateProjectionMatrix(); cam.position.copy(this.cam); cam.up.set(0, 1, 0); const cp = Math.cos(this.pitch), fx = Math.sin(this.yaw) * cp, fy = Math.sin(this.pitch), fz = Math.cos(this.yaw) * cp; cam.lookAt(this.cam.x + fx, this.cam.y + fy, this.cam.z + fz); cam.rotateZ(sway);
+  apply(cam, dt, sway) { const F = (this.ctx.fovOverride ?? (this.zoom ? 26 : 64)) + (this.ctx.fovAdd || 0); this.fov = damp(this.fov, F, 9, dt); if (Math.abs(cam.fov - this.fov) > 0.02) { cam.fov = this.fov; cam.updateProjectionMatrix(); } cam.position.copy(this.cam); cam.up.set(0, 1, 0); const cp = Math.cos(this.pitch), fx = Math.sin(this.yaw) * cp, fy = Math.sin(this.pitch), fz = Math.cos(this.yaw) * cp; cam.lookAt(this.cam.x + fx, this.cam.y + fy, this.cam.z + fz); cam.rotateZ(sway);
     if (this.tp && !this.seat) { // third person: stand back and look over the traveller's shoulder, pulling in when furniture or a wall would swallow the camera
       const d = 4.6; let want = null;
       for (const fr of [1, .78, .56, .36, .18]) { const cand = V(this.cam.x - fx * d * fr, Math.max(this.cam.y - fy * d * fr + .85, this.p.y + .9), this.cam.z - fz * d * fr);
